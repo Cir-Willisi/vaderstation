@@ -23,6 +23,12 @@ var EXCLUDE = [];
 // Hur många dagar framåt som hämtas.
 var DAYS = 7;
 
+// Google Tasks: visa uppgifter med förfallodatum (och försenade uppgifter).
+// Kräver att tjänsten "Google Tasks API" är tillagd i projektet (se README).
+var SHOW_TASKS = true;
+// Vilka uppgiftslistor? [] = alla. Annars listans namn, t.ex. ['Mina uppgifter'].
+var TASKLISTS = [];
+
 // Lämna tomt. Fyll bara i webbappens adress (slutar på /exec) om visaAdress ber om det.
 var WEBAPP_URL = '';
 
@@ -30,7 +36,8 @@ function doGet(e) {
   if (!e || !e.parameter || e.parameter.token !== token_()) {
     return json_({ error: 'Fel eller saknad token' });
   }
-  return json_({ events: events_(), generated: Date.now() });
+  var t = tasks_();
+  return json_({ events: events_(), tasks: t.tasks, tasksError: t.error, generated: Date.now() });
 }
 
 function calendars_() {
@@ -79,6 +86,43 @@ function events_() {
   return events.slice(0, 120);
 }
 
+function tasks_() {
+  if (!SHOW_TASKS) { return { tasks: [], error: '' }; }
+  if (typeof Tasks === 'undefined') {
+    return { tasks: [], error: 'Google Tasks API är inte tillagd i skriptet' };
+  }
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var last = new Date(today.getTime() + DAYS * 24 * 3600 * 1000);
+  var out = [];
+  try {
+    var lists = Tasks.Tasklists.list({ maxResults: 100 }).items || [];
+    lists.forEach(function (list) {
+      if (TASKLISTS.length && TASKLISTS.indexOf(list.title) < 0) { return; }
+      var token;
+      do {
+        var page = Tasks.Tasks.list(list.id, {
+          showCompleted: false, showHidden: false, maxResults: 100, pageToken: token
+        });
+        (page.items || []).forEach(function (task) {
+          if (!task.due || !task.title || task.status === 'completed') { return; }
+          // due har bara ett datum ("2026-12-10T00:00:00.000Z"): tolka som lokal dag
+          var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(task.due);
+          if (!m) { return; }
+          var due = new Date(+m[1], +m[2] - 1, +m[3]);
+          if (due >= last) { return; }
+          out.push({ title: task.title, due: due.getTime(), overdue: due < today });
+        });
+        token = page.nextPageToken;
+      } while (token);
+    });
+  } catch (err) {
+    return { tasks: out, error: 'Kunde inte läsa Google Tasks: ' + err.message };
+  }
+  out.sort(function (a, b) { return a.due - b.due; });
+  return { tasks: out.slice(0, 60), error: '' };
+}
+
 /** Kör denna efter distributionen: skriver ut adressen som ska öppnas på iPaden. */
 function visaAdress() {
   CalendarApp.getDefaultCalendar(); // ser till att kalenderbehörigheten är godkänd
@@ -94,15 +138,18 @@ function visaAdress() {
     'Testa gärna först på datorn: då ska kalenderrutan synas nere till höger.');
 }
 
-/** Kör denna för att se vilka kalendrar som finns och vilka som visas på väderstationen. */
+/** Kör denna för att se vilka kalendrar och uppgifter som visas på väderstationen. */
 function visaKalendrar() {
   var shown = {};
   calendars_().forEach(function (cal) { shown[cal.getId()] = true; });
   var lines = CalendarApp.getAllCalendars().map(function (cal) {
     return (shown[cal.getId()] ? 'VISAS     ' : 'visas ej  ') + cal.getName() + '   (ID: ' + cal.getId() + ')';
   });
+  var t = tasks_();
   Logger.log('Dina kalendrar:\n' + lines.join('\n') + '\n\nHändelser de närmaste ' + DAYS +
-    ' dagarna: ' + events_().length);
+    ' dagarna: ' + events_().length + '\n' +
+    (SHOW_TASKS ? (t.error ? 'Uppgifter: ' + t.error :
+      'Uppgifter med datum (inkl. försenade): ' + t.tasks.length) : 'Uppgifter: avstängt (SHOW_TASKS)'));
 }
 
 /** Kör denna om adressen har kommit på avvägar: skapar en ny nyckel (den gamla slutar fungera). */

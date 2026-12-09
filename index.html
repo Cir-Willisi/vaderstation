@@ -251,6 +251,16 @@
   .cal .ti.wide { grid-column: 2 / 4; }
   .cal .cdot { display: inline-block; width: 11px; height: 11px; border-radius: 6px; margin: 0 7px 0 0; vertical-align: 1px; }
   .cal .sep { display: inline-block; width: 16px; }
+  .cal .tring {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--accent);
+    border-radius: 7px;
+    margin: 0 7px 0 0;
+    vertical-align: 1px;
+  }
+  .cal .tring.late { border-color: var(--warn); }
   body.night .cal .cdot { opacity: 0.4; }
   .cal .empty { font-size: 21px; color: var(--dim); margin-top: 10px; }
 
@@ -868,9 +878,18 @@ var CONFIG = {
       setHTML('cal', html);
       return;
     }
-    // Bygg rader: heldagshändelser samma dag slås ihop till en rad
+    // Bygg rader: heldagshändelser och uppgifter samma dag slås ihop till en rad var
+    // kind: 0 = heldag, 1 = uppgifter, 2 = händelse med klockslag
     var rows = [];
-    var allDayRow = {};
+    var grouped = {};
+    function groupRow(kind, diff, day) {
+      var key = kind + '|' + diff;
+      if (!grouped[key]) {
+        grouped[key] = { kind: kind, diff: diff, day: day, time: '', sortT: 0, parts: [] };
+        rows.push(grouped[key]);
+      }
+      return grouped[key];
+    }
     var ev = cal.data.events;
     for (var i = 0; i < ev.length; i++) {
       var e = ev[i];
@@ -881,27 +900,43 @@ var CONFIG = {
       var diff = dayDiff(shownDay, now);
       var part = { title: e.title || '(utan titel)', color: e.color };
       if (e.allDay) {
-        if (allDayRow[diff]) { allDayRow[diff].parts.push(part); continue; }
-        allDayRow[diff] = { diff: diff, day: shownDay, time: '', parts: [part] };
-        rows.push(allDayRow[diff]);
+        groupRow(0, diff, shownDay).parts.push(part);
       } else {
-        rows.push({ diff: diff, day: shownDay, time: start <= now ? 'Nu' : hhmm(start), parts: [part] });
+        rows.push({ kind: 2, diff: diff, day: shownDay, time: start <= now ? 'Nu' : hhmm(start),
+          sortT: e.start, parts: [part] });
       }
     }
+    var tasks = cal.data.tasks || [];
+    for (var j = 0; j < tasks.length; j++) {
+      var tk = tasks[j];
+      var due = new Date(tk.due);
+      var late = !!tk.overdue || dayDiff(due, now) < 0; // försenade visas under Idag
+      var tdiff = late ? 0 : dayDiff(due, now);
+      var trow = groupRow(1, tdiff, late ? now : due);
+      trow.parts.push({ title: tk.title || '(utan titel)', task: true, late: late });
+    }
+    rows.sort(function (a, b) { return a.diff - b.diff || a.kind - b.kind || a.sortT - b.sortT; });
     // Ovanliga heldagshändelser först, sådant som återkommer varje dag sist
     var freq = {};
     ev.forEach(function (x) { if (x.allDay) { freq[x.title] = (freq[x.title] || 0) + 1; } });
     rows.forEach(function (r) {
-      if (r.time || r.parts.length < 2) { return; }
+      if (r.kind !== 0 || r.parts.length < 2) { return; }
       r.parts = r.parts.map(function (pt, k) { return { pt: pt, k: k }; }).sort(function (x, y) {
         return (freq[x.pt.title] || 0) - (freq[y.pt.title] || 0) || x.k - y.k;
       }).map(function (x) { return x.pt; });
     });
+    // Försenade uppgifter först
+    rows.forEach(function (r) {
+      if (r.kind === 1) { r.parts.sort(function (x, y) { return (y.late ? 1 : 0) - (x.late ? 1 : 0); }); }
+    });
     rows = rows.slice(0, CONFIG.calendarRows);
     rows.forEach(function (r) {
       var day = r.diff === 0 ? 'Idag' : r.diff === 1 ? 'Imorgon' : SHORT_DAYS[r.day.getDay()] + ' ' + r.day.getDate();
-      var titles = r.parts.map(function (pt) { return calDot(pt.color) + esc(pt.title); }).join('<span class="sep"></span>');
-      // Heldagshändelser: ingen tid, titlarna får hela bredden
+      var titles = r.parts.map(function (pt) {
+        var mark = pt.task ? '<i class="tring' + (pt.late ? ' late' : '') + '"></i>' : calDot(pt.color);
+        return mark + esc(pt.title);
+      }).join('<span class="sep"></span>');
+      // Heldag och uppgifter: ingen tid, titlarna får hela bredden
       html += '<div class="row' + (r.diff === 0 ? ' today' : '') + '">' +
         '<span class="day">' + day + '</span>' +
         (r.time ? '<span class="tm">' + r.time + '</span>' : '') +

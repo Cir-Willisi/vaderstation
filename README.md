@@ -78,6 +78,22 @@ försvinner den från väderstationen, eller skriv dess namn i `EXCLUDE` i skrip
 **visaKalendrar** för att se vilka som visas. Varje händelse får en prick i kalenderns färg,
 heldagshändelser samma dag samlas på en rad, och samma händelse i flera kalendrar visas bara en gång.
 
+### Google Tasks (uppgifter)
+
+Uppgifter med förfallodatum visas i kalenderrutan med en ring, samlade på en rad per dag.
+Försenade uppgifter visas under *Idag* med orange ring. Uppgifter utan datum och avklarade
+uppgifter visas inte. Det kräver en extra tjänst i skriptet, som läggs till en gång:
+
+1. Öppna projektet på <https://script.google.com>.
+2. Klicka på **+** vid **Tjänster** i vänstermenyn.
+3. Välj **Google Tasks API** (identifierare `Tasks`) → **Lägg till**.
+4. Kör funktionen **visaKalendrar** och godkänn den nya behörigheten (läsa dina uppgifter).
+   Loggen ska visa *Uppgifter med datum (inkl. försenade): …*.
+5. Gör en ny version av distributionen enligt *Uppdatera skriptet* nedan.
+
+Vill du bara visa vissa uppgiftslistor: skriv deras namn i `TASKLISTS`. Vill du stänga av
+uppgifter: sätt `SHOW_TASKS = false`.
+
 ### Uppdatera skriptet
 
 När skriptet ändras i det här repot (eller när du ändrar `EXCLUDE`/`CALENDARS`):
