@@ -7,22 +7,22 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Väder">
 <meta name="format-detection" content="telephone=no">
-<meta name="theme-color" content="#0a0f18">
+<meta name="theme-color" content="#1b3354">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Väder</title>
 <style>
   :root {
-    --bg: #090d14;
-    --bg-glow: #16243b;
-    --card: rgba(255, 255, 255, 0.05);
-    --card-line: rgba(255, 255, 255, 0.07);
-    --tile: rgba(255, 255, 255, 0.06);
-    --pill: rgba(255, 255, 255, 0.08);
-    --text: #f4f7fb;
-    --dim: #93a0b0;
-    --faint: #5d6a7a;
-    --accent: #7cc4ff;
-    --warn: #ffb547;
+    --bg: #1b3354;
+    --bg-glow: #42709f;
+    --card: rgba(255, 255, 255, 0.10);
+    --card-line: rgba(255, 255, 255, 0.14);
+    --tile: rgba(255, 255, 255, 0.10);
+    --pill: rgba(255, 255, 255, 0.13);
+    --text: #ffffff;
+    --dim: #c3d0df;
+    --faint: #9badc2;
+    --accent: #a9dcff;
+    --warn: #ffc462;
     --sun1: #ffe9a3;
     --sun2: #f7b52c;
     --moon1: #f3f5f9;
@@ -31,12 +31,12 @@
     --cl2: #b8c3d1;
     --cd1: #a7b2c0;
     --cd2: #66717f;
-    --rain: #62b4ff;
+    --rain: #8fd2ff;
     --snow: #eef5ff;
     --bolt: #ffd23f;
     --fog: #9aa6b4;
-    --bar0: rgba(255, 255, 255, 0.10);
-    --track: rgba(255, 255, 255, 0.09);
+    --bar0: rgba(255, 255, 255, 0.22);
+    --track: rgba(255, 255, 255, 0.18);
   }
   /* Nattläge: svart, dämpad text och ikoner, nästan osynliga kort */
   body.night {
@@ -79,7 +79,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: var(--bg) radial-gradient(ellipse at 18% -10%, var(--bg-glow) 0%, var(--bg) 62%) no-repeat;
+    background: var(--bg) radial-gradient(ellipse at 15% -15%, var(--bg-glow) 0%, var(--bg) 78%) no-repeat;
     color: var(--text);
     font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
     font-variant-numeric: tabular-nums;
