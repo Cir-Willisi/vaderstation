@@ -90,6 +90,16 @@
     cursor: default;
   }
   body.night { background: #000; }
+  /* Ritytan är alltid 1024×768 och skalas så att hela den får plats på skärmen */
+  #stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1024px;
+    height: 768px;
+    -webkit-transform-origin: 0 0;
+    transform-origin: 0 0;
+  }
   #app {
     position: absolute;
     top: 26px;
@@ -290,6 +300,7 @@
     </linearGradient>
   </defs>
 </svg>
+<div id="stage">
 <div id="app">
   <section class="hero">
     <div class="clock" id="clock">--:--</div>
@@ -304,6 +315,7 @@
     <div class="card days" id="days"></div>
     <div class="card cal" id="cal"></div>
   </section>
+</div>
 </div>
 
 <script>
@@ -1004,6 +1016,20 @@ var CONFIG = {
   })();
   var lastShift = Date.now();
 
+  // Skala ritytan så att hela innehållet syns, oavsett adressfält eller orientering
+  function fit() {
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    if (!w || !h) { return; }
+    var k = Math.min(w / 1024, h / 768);
+    k = Math.round(k * 10000) / 10000;
+    var x = Math.round((w - 1024 * k) / 2);
+    var y = Math.round((h - 768 * k) / 2);
+    var tr = k === 1 && x === 0 && y === 0 ? '' : 'translate(' + x + 'px,' + y + 'px) scale(' + k + ')';
+    $('stage').style.webkitTransform = tr;
+    $('stage').style.transform = tr;
+  }
+
   function shift() {
     var px = CONFIG.shiftPixels;
     var dx = Math.round(Math.random() * 2 * px - px);
@@ -1062,6 +1088,9 @@ var CONFIG = {
       if (cc && cc.data && cc.data.events) { cal.data = cc.data; cal.savedAt = cc.savedAt; }
     } catch (e) { /* ignorera */ }
   }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
   tick(); // startar även första hämtningen
 
   document.addEventListener('visibilitychange', function () {
