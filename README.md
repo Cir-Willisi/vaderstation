@@ -25,53 +25,56 @@ mot inbränning, gränserna för vindvarningen och hur många kalenderhändelser
 
 ## Publicera på GitHub Pages
 
-1. Skapa ett nytt **publikt** repo på github.com, t.ex. `vaderstation`.
-2. Klicka **Add file → Upload files** och ladda upp `index.html` och `apple-touch-icon.png`
-   (övriga filer kan också följa med, de stör inte).
-3. Gå till **Settings → Pages**. Under *Build and deployment* väljer du
-   *Source: Deploy from a branch*, *Branch: main* och mappen */ (root)*. Spara.
-4. Efter någon minut finns sidan på `https://<ditt-användarnamn>.github.io/vaderstation/`
-   (HTTPS ingår automatiskt).
+Filerna ligger redan i det här repot. Pages slås på en gång:
+
+1. Gå till **Settings → Pages** i repot.
+2. Under *Build and deployment* väljer du *Source: Deploy from a branch*,
+   *Branch: main* och mappen */ (root)*. Spara.
+3. Efter någon minut finns sidan på <https://cir-willisi.github.io/vaderstation/>
+   (HTTPS ingår automatiskt). Varje ny commit på `main` publiceras automatiskt.
 
 ## Google Kalender (valfritt)
 
-En webbsida får inte läsa Google Kalender direkt, så du skapar ett litet Google Apps Script
-på ditt eget konto som lämnar ut dina kommande händelser. Det tar ungefär fem minuter.
+En webbsida får inte läsa Google Kalender direkt, så du lägger upp ett litet Google Apps
+Script på ditt eget konto som lämnar ut dina kommande händelser. Skriptet skapar själv en
+hemlig nyckel och skriver ut den färdiga adressen till iPaden. Det tar ungefär fem minuter
+och görs enklast på en dator.
 
-1. Gå till <https://script.google.com> (logga in med kontot som har kalendern) →
-   **Nytt projekt**.
-2. Radera exempelkoden och klistra in hela innehållet i `kalender-apps-script.gs`.
-3. Byt `TOKEN` mot en lång slumpmässig sträng med bara bokstäver och siffror
-   (minst 30 tecken). Den fungerar som lösenord.
-4. Vill du visa fler kalendrar än huvudkalendern, lägg in deras ID i `CALENDARS`.
-5. Klicka på kugghjulet **Projektinställningar** och kontrollera att tidszonen är
-   *(GMT+01:00) Stockholm*.
-6. Klicka **Distribuera → Ny distribution** → kugghjulet → **Webbapp**.
+1. **Skapa projektet:** gå till <https://script.google.com> (inloggad med kontot som har
+   kalendern) → **Nytt projekt**. Klicka på *Namnlöst projekt* högst upp och döp det till
+   t.ex. `Väderstation kalender`.
+2. **Klistra in koden:** radera allt i `Kod.gs` och klistra in hela innehållet i
+   [`kalender-apps-script.gs`](kalender-apps-script.gs). Spara (diskettikonen eller ⌘S / Ctrl+S).
+3. **Kontrollera tidszonen:** kugghjulet **Projektinställningar** i vänstermenyn →
+   *Tidszon* ska vara *(GMT+01:00) Stockholm*.
+4. **Distribuera som webbapp:** **Distribuera → Ny distribution** → kugghjulet vid
+   *Välj typ* → **Webbapp**.
    - *Kör som:* **Jag**
    - *Vem har åtkomst:* **Alla**
-   - Klicka **Distribuera** och godkänn behörigheterna. Google varnar att appen inte är
-     verifierad, eftersom det är ditt eget skript: välj **Avancerat → Gå till … (osäkert)**.
-7. Kopiera **webbappens URL** (slutar på `/exec`).
-8. Testa i en webbläsare: `<webbappens URL>?token=<din TOKEN>`. Du ska se dina händelser som text.
+   - Klicka **Distribuera** → **Ge åtkomst** → välj ditt konto. Google visar
+     *"Google har inte verifierat den här appen"* eftersom det är ditt eget skript:
+     klicka **Avancerat → Öppna Väderstation kalender (osäkert) → Tillåt**.
+   - Klicka **Klar**.
+5. **Hämta iPad-adressen:** välj funktionen **visaAdress** i listan bredvid **Kör** i
+   verktygsfältet och klicka **Kör**. I *Körningslogg* längst ner visas en adress som börjar
+   med `https://cir-willisi.github.io/vaderstation/#kal=`. Kopiera hela raden.
+   (Ber loggen dig klistra in webbappens URL i `WEBAPP_URL`: gör det, spara och kör igen.)
+6. **Testa på datorn:** öppna adressen i webbläsaren. Kalenderrutan ska synas nere till höger.
+7. **Skicka adressen till iPaden**, t.ex. via Anteckningar med iCloud, AirDrop eller ett mejl
+   till dig själv, och öppna den i **Safari** på iPaden. Lägg sedan till på hemskärmen
+   **från just den adressen** (Dela → Lägg till på hemskärmen). Har du redan en ikon på
+   hemskärmen: ta bort den först och lägg till den på nytt.
 
-### Koppla in kalendern på iPaden
+Allt efter `#` i adressen stannar på iPaden och skickas aldrig till GitHub, så nyckeln
+syns inte i det publika repot.
 
-Adressen med token ska **inte** skrivas in i `index.html`, eftersom filen är publik på GitHub.
-Den läggs i stället efter `#kal=` i adressen du öppnar på iPaden. Allt efter `#` skickas
-aldrig till GitHub utan stannar på iPaden.
+**Integritet:** den som har hela adressen kan läsa titlar och tider på dina händelser för
+de närmaste 7 dagarna. Har adressen kommit på avvägar: kör funktionen **nyNyckel** i
+skriptet, så slutar den gamla att fungera och en ny adress skrivs ut.
 
-1. Öppna i Safari på iPaden:
-   `https://<ditt-användarnamn>.github.io/vaderstation/#kal=<webbappens URL>?token=<din TOKEN>`
-2. Kontrollera att kalenderrutan dyker upp nere till höger.
-3. Lägg till på hemskärmen **från just den adressen** (Dela → Lägg till på hemskärmen).
-   Har du redan en ikon på hemskärmen: ta bort den först och lägg till den på nytt.
-
-Utan `#kal=` visas ingen kalender, och dagsprognosen tar hela bredden.
-
-**Integritet:** den som har webbappens URL *och* din token kan läsa titlar och tider på dina
-händelser för de närmaste 7 dagarna. Vill du byta token: ändra `TOKEN` i skriptet, välj
-**Distribuera → Hantera distributioner → Redigera → Ny version**, och lägg till appen på
-iPaden igen med den nya adressen.
+**Fler kalendrar:** lägg in deras ID i `CALENDARS` högst upp i skriptet och spara. Ändringar
+i koden börjar gälla först när du väljer **Distribuera → Hantera distributioner →
+pennan (Redigera) → Version: Ny version → Distribuera**. Adressen ändras inte.
 
 ## Installera på iPaden
 
