@@ -10,11 +10,15 @@
 // Väderstationens adress på GitHub Pages.
 var PAGE_URL = 'https://cir-willisi.github.io/vaderstation/';
 
-// Vilka kalendrar ska visas? Tom lista = din huvudkalender.
-// Kalender-ID hittar du i Google Kalender → Inställningar → välj kalender →
-// "Integrera kalender" → Kalender-ID. Exempel:
-// var CALENDARS = ['primary', 'familjen1234@group.calendar.google.com'];
+// Vilka kalendrar ska visas?
+//  []  = alla kalendrar som är ibockade i Google Kalender (rekommenderas)
+//  Vill du välja själv: lista kalender-ID, t.ex. ['primary', 'abc123@group.calendar.google.com'].
+//  Kör funktionen visaKalendrar för att se namn och ID på alla dina kalendrar.
 var CALENDARS = [];
+
+// Kalendrar som INTE ska visas, med namnet som det står i Google Kalender.
+// Exempel: var EXCLUDE = ['Helgdagar i Sverige', 'Födelsedagar'];
+var EXCLUDE = [];
 
 // Hur många dagar framåt som hämtas.
 var DAYS = 7;
@@ -26,26 +30,53 @@ function doGet(e) {
   if (!e || !e.parameter || e.parameter.token !== token_()) {
     return json_({ error: 'Fel eller saknad token' });
   }
+  return json_({ events: events_(), generated: Date.now() });
+}
+
+function calendars_() {
+  var list;
+  if (CALENDARS.length) {
+    list = CALENDARS.map(function (id) {
+      return id === 'primary' ? CalendarApp.getDefaultCalendar() : CalendarApp.getCalendarById(id);
+    });
+  } else {
+    // Samma kalendrar som är ibockade i Google Kalenders sidomeny
+    list = CalendarApp.getAllCalendars().filter(function (cal) {
+      return cal.isSelected() && !cal.isHidden();
+    });
+  }
+  return list.filter(function (cal) {
+    return cal && EXCLUDE.indexOf(cal.getName()) < 0;
+  });
+}
+
+function events_() {
   var now = new Date();
   var from = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   var to = new Date(from.getTime() + DAYS * 24 * 3600 * 1000);
-
-  var ids = CALENDARS.length ? CALENDARS : ['primary'];
+  var seen = {};
   var events = [];
-  ids.forEach(function (id) {
-    var cal = id === 'primary' ? CalendarApp.getDefaultCalendar() : CalendarApp.getCalendarById(id);
-    if (!cal) { return; }
+  calendars_().forEach(function (cal) {
+    var color = cal.getColor();
     cal.getEvents(from, to).forEach(function (ev) {
-      events.push({
+      var item = {
         title: ev.getTitle(),
         start: ev.getStartTime().getTime(),
         end: ev.getEndTime().getTime(),
-        allDay: ev.isAllDayEvent()
-      });
+        allDay: ev.isAllDayEvent(),
+        color: color
+      };
+      // Samma händelse i flera kalendrar visas bara en gång
+      var key = item.title + '|' + item.start + '|' + item.end;
+      if (seen[key]) { return; }
+      seen[key] = true;
+      events.push(item);
     });
   });
-  events.sort(function (a, b) { return a.start - b.start || a.end - b.end; });
-  return json_({ events: events.slice(0, 40), generated: Date.now() });
+  events.sort(function (a, b) {
+    return a.start - b.start || (b.allDay ? 1 : 0) - (a.allDay ? 1 : 0) || a.end - b.end;
+  });
+  return events.slice(0, 120);
 }
 
 /** Kör denna efter distributionen: skriver ut adressen som ska öppnas på iPaden. */
@@ -61,6 +92,17 @@ function visaAdress() {
   Logger.log('Klart! Öppna den här adressen i Safari på iPaden och lägg till den på hemskärmen:\n\n' +
     PAGE_URL + '#kal=' + url + '?token=' + token_() + '\n\n' +
     'Testa gärna först på datorn: då ska kalenderrutan synas nere till höger.');
+}
+
+/** Kör denna för att se vilka kalendrar som finns och vilka som visas på väderstationen. */
+function visaKalendrar() {
+  var shown = {};
+  calendars_().forEach(function (cal) { shown[cal.getId()] = true; });
+  var lines = CalendarApp.getAllCalendars().map(function (cal) {
+    return (shown[cal.getId()] ? 'VISAS     ' : 'visas ej  ') + cal.getName() + '   (ID: ' + cal.getId() + ')';
+  });
+  Logger.log('Dina kalendrar:\n' + lines.join('\n') + '\n\nHändelser de närmaste ' + DAYS +
+    ' dagarna: ' + events_().length);
 }
 
 /** Kör denna om adressen har kommit på avvägar: skapar en ny nyckel (den gamla slutar fungera). */

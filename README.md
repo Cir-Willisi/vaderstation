@@ -72,9 +72,22 @@ syns inte i det publika repot.
 de närmaste 7 dagarna. Har adressen kommit på avvägar: kör funktionen **nyNyckel** i
 skriptet, så slutar den gamla att fungera och en ny adress skrivs ut.
 
-**Fler kalendrar:** lägg in deras ID i `CALENDARS` högst upp i skriptet och spara. Ändringar
-i koden börjar gälla först när du väljer **Distribuera → Hantera distributioner →
-pennan (Redigera) → Version: Ny version → Distribuera**. Adressen ändras inte.
+**Vilka kalendrar visas?** Alla som är ibockade i Google Kalenders sidomeny, även delade
+kalendrar, *Födelsedagar* och *Helgdagar i Sverige*. Bocka ur en kalender i Google Kalender så
+försvinner den från väderstationen, eller skriv dess namn i `EXCLUDE` i skriptet. Kör funktionen
+**visaKalendrar** för att se vilka som visas. Varje händelse får en prick i kalenderns färg,
+heldagshändelser samma dag samlas på en rad, och samma händelse i flera kalendrar visas bara en gång.
+
+### Uppdatera skriptet
+
+När skriptet ändras i det här repot (eller när du ändrar `EXCLUDE`/`CALENDARS`):
+
+1. Öppna projektet på <https://script.google.com>, markera allt i `Kod.gs` och klistra in den
+   nya koden från [`kalender-apps-script.gs`](kalender-apps-script.gs). Spara.
+2. **Distribuera → Hantera distributioner** → pennan (**Redigera**) → *Version:* **Ny version**
+   → **Distribuera**. Godkänn behörigheter om Google frågar.
+
+Adressen och nyckeln är oförändrade, så du behöver inte göra något på iPaden.
 
 ## Installera på iPaden
 
