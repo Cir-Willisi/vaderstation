@@ -108,6 +108,9 @@ skärmens ljusstyrka.
 - Vinden blir orange med texten *Blåsigt* vid minst 10 m/s medelvind eller 15 m/s i byarna,
   och *Hård vind* vid 14 respektive 21 m/s. Gränserna kan ändras i `CONFIG`.
 - Under soltiderna visas dagens längd och skillnaden mot igår.
+- Under datumet visas dagens namnsdag enligt Svenska Akademiens namnlängd, inklusive
+  senare tillägg som Saga, Noa och Ronja. På dagar utan namn visas helgdagens namn,
+  t.ex. *Juldagen*. Listan är inbyggd i sidan och fungerar utan internet.
 - Kalendern (om den är inkopplad) hämtas också var 15:e minut och visar de närmaste
   händelserna. Går den inte att nå visas senast hämtade händelser med en orange markering.
 - Senaste svaret sparas i `localStorage`. Saknas nätet visas sparad data och texten

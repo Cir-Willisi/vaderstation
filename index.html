@@ -98,7 +98,7 @@
     bottom: 14px;
     display: grid;
     grid-template-columns: 432px 1fr;
-    grid-template-rows: 286px 192px 1fr;
+    grid-template-rows: 294px 188px 1fr;
     grid-gap: 14px;
   }
   svg { display: block; overflow: visible; }
@@ -127,16 +127,18 @@
   /* ---------- Klocka (vänster) ---------- */
   .hero { padding: 0 0 0 6px; }
   .clock {
-    font-size: 152px;
+    font-size: 144px;
     font-weight: 200;
     line-height: 1;
     letter-spacing: -4px;
-    margin: -6px 0 0 -6px;
+    margin: -6px 0 0 -5px;
     white-space: nowrap;
   }
   .clock .colon { color: var(--dim); position: relative; top: -10px; margin: 0 2px; }
-  .date { font-size: 34px; font-weight: 500; margin-top: 2px; }
-  .chips { margin-top: 18px; white-space: nowrap; }
+  .date { font-size: 34px; font-weight: 500; line-height: 1.15; margin-top: 2px; }
+  .nameday { font-size: 22px; line-height: 1.25; color: var(--dim); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nameday b { color: var(--text); font-weight: 600; }
+  .chips { margin-top: 14px; white-space: nowrap; }
   .chip {
     display: inline-flex;
     align-items: center;
@@ -151,7 +153,7 @@
   }
   .chip svg { width: 26px; height: 26px; margin-right: 6px; }
   .chip small { font-size: 16px; color: var(--dim); margin-left: 4px; font-weight: 400; }
-  .status { margin-top: 16px; font-size: 18px; color: var(--faint); padding-left: 4px; }
+  .status { margin-top: 11px; font-size: 18px; color: var(--faint); padding-left: 4px; }
   .status.stale { color: var(--warn); }
 
   /* ---------- Just nu (höger) ---------- */
@@ -279,6 +281,7 @@
   <section class="hero">
     <div class="clock" id="clock">--:--</div>
     <div class="date" id="date"></div>
+    <div class="nameday" id="nameday"></div>
     <div class="chips" id="sun"></div>
     <div class="status" id="status"></div>
   </section>
@@ -498,6 +501,17 @@ var CONFIG = {
   var CAL_KEY = 'vaderstation.kal.v1';
   var CAL_URL_KEY = 'vaderstation.kalurl';
   var SHORT_DAYS = ['Sön', 'Mån', 'Tis', 'Ons', 'Tor', 'Fre', 'Lör'];
+
+  /* ---------- Namnsdagar (Svenska Akademiens namnlängd) ----------
+     Ett fält per dag i ett skottår, 1 jan → 31 dec. '*' = dag utan namn (helgdagens namn). */
+  var NAMNSDAGAR = '*Nyårsdagen|Svea|Alfred, Alfrida|Rut|Hanna, Hannele|Kasper, Melker, Baltsar|August, Augusta|Erland|Gunnar, Gunder|Sigurd, Sigbritt|Jan, Jannike|Frideborg, Fridolf|Knut|Felix, Felicia|Laura, Lorentz|Hjalmar, Helmer|Anton, Tony|Hilda, Hildur|Henrik, Henry|Fabian, Sebastian|Agnes, Agneta|Vincent, Viktor|Frej, Freja|Erika|Paul, Pål|Bodil, Boel|Göte, Göta|Karl, Karla|Diana|Gunilla, Gunhild|Ivar, Joar|Max, Maximilian|*Kyndelsmässodagen|Disa, Hjördis|Ansgar, Anselm|Agata, Agda|Dorotea, Doris|Rikard, Dick|Berta, Bert|Fanny, Franciska|Iris|Yngve, Inge|Evelina, Evy|Agne, Ove|Valentin|Sigfrid|Julia, Julius|Alexandra, Sandra|Frida, Fritiof|Gabriella, Ella|Vivianne|Hilding|Pia|Torsten, Torun|Mattias, Mats|Sigvard, Sivert|Torgny, Torkel|Lage|Maria, Maja|*Skottdagen|Albin, Elvira|Ernst, Erna|Gunborg, Gunvor|Adrian, Adriana|Tora, Tove|Ebba, Ebbe|Camilla|Siv, Saga|Torbjörn, Torleif|Edla, Ada|Edvin, Egon|Viktoria, Regina|Greger|Matilda, Maud|Kristoffer, Christel|Herbert, Gilbert|Gertrud|Edvard, Edmund|Josef, Josefina|Joakim, Kim|Bengt|Kennet, Kent|Gerda, Gerd|Gabriel, Rafael|*Marie bebådelsedag|Emanuel|Rudolf, Ralf|Malkolm, Morgan|Jonas, Jens|Holger, Holmfrid|Ester, Noa|Harald, Hervor|Gudmund, Ingemund|Ferdinand, Nanna|Marianne, Marlene|Irene, Irja|Vilhelm, William|Irma, Irmelin|Nadja, Tanja|Otto, Ottilia|Ingvar, Ingvor|Ulf, Ylva|Liv|Artur, Douglas|Tiburtius|Olivia, Oliver|Patrik, Patricia|Elias, Elis|Valdemar, Volmar|Olaus, Ola|Amalia, Amelie|Anneli, Annika|Allan, Glenn|Georg, Göran|Vega|Markus|Teresia, Terese|Engelbrekt|Ture, Tyra|Tyko|Mariana|Valborg|Filip, Filippa|John, Jane|Monika, Mona|Gotthard, Erhard|Marit, Rita|Carina, Carita|Åke|Reidar, Reidun|Esbjörn, Styrbjörn|Märta, Märit|Charlotta, Lotta|Linnea, Linn|Halvard, Halvar|Sofia, Sonja|Ronald, Ronny|Rebecka, Ruben|Erik|Maj, Majken|Karolina, Carola|Konstantin, Conny|Hemming, Henning|Desideria, Desirée|Ivan, Vanja|Urban|Vilhelmina, Vilma|Beda, Blenda|Ingeborg, Borghild|Yvonne, Jeanette|Vera, Veronika|Petronella, Pernilla|Gun, Gunnel|Rutger, Roger|Ingemar, Gudmar|Solbritt, Solveig|Bo|Gustav, Gösta|Robert, Robin|Eivor, Majvor|Börje, Birger|Svante, Boris|Bertil, Berthold|Eskil|Aina, Aino|Håkan, Hakon|Margit, Margot|Axel, Axelina|Torborg, Torvald|Björn, Bjarne|Germund, Görel|Linda|Alf, Alvar|Paulina, Paula|Adolf, Alice|*Johannes Döparens dag|David, Salomon|Rakel, Lea|Selma, Fingal|Leo|Peter, Petra|Elof, Leif|Aron, Mirjam|Rosa, Rosita|Aurora|Ulrika, Ulla|Laila, Ritva|Esaias, Jessika|Klas|Kjell|Jörgen, Örjan|André, Andrea|Eleonora, Ellinor|Herman, Hermine|Joel, Judit|Folke|Ragnhild, Ragnvald|Reinhold, Reine|Bruno|Fredrik, Fritz|Sara|Margareta, Greta|Johanna|Magdalena, Madeleine|Emma, Emmy|Kristina, Kerstin|Jakob|Jesper, Jasmine|Marta|Botvid, Seved|Olof, Olle|Algot|Helena, Elin|Per|Karin, Kajsa|Tage|Arne, Arnold|Ulrik, Alrik|Alfons, Inez|Dennis, Denise|Silvia, Sylvia|Roland|Lars|Susanna|Klara|Kaj|Uno|Stella, Estelle|Brynolf|Verner, Valter|Ellen, Lena|Magnus, Måns|Bernhard, Bernt|Jon, Jonna|Henrietta, Henrika|Signe, Signhild|Bartolomeus|Lovisa, Louise|Östen|Rolf, Raoul|Fatima, Leila|Hans, Hampus|Albert, Albertina|Arvid, Vidar|Sam, Samuel|Justus, Justina|Alfhild, Alva|Gisela|Adela, Heidi|Lilian, Lilly|Kevin, Roy|Alma, Hulda|Anita, Annette|Tord, Turid|Dagny, Helny|Åsa, Åslög|Sture|Ida, Ronja|Sigrid, Siri|Dag, Daga|Hildegard, Magnhild|Orvar|Fredrika|Elise, Lisa|Matteus|Maurits, Moritz|Tekla, Tea|Gerhard, Gert|Tryggve|Enar, Einar|Dagmar, Rigmor|Lennart, Leonard|Mikael, Mikaela|Helge|Ragnar, Ragna|Ludvig, Love|Evald, Osvald|Frans, Frank|Bror|Jenny, Jennifer|Birgitta, Britta|Nils|Ingrid, Inger|Harry, Harriet|Erling, Jarl|Valfrid, Manfred|Berit, Birgit|Stellan|Hedvig, Hillevi|Finn|Antonia, Toini|Lukas|Tore, Tor|Sibylla|Ursula, Yrsa|Marika, Marita|Severin, Sören|Evert, Eilert|Inga, Ingalill|Amanda, Rasmus|Sabina|Simon, Simone|Viola|Elsa, Isabella|Edit, Edgar|*Allhelgonadagen|Tobias, Tim|Hubert, Hugo|Sverker|Eugen, Eugenia|Gustav Adolf|Ingegerd, Ingela|Vendela|Teodor, Teodora|Martin, Martina|Mårten|Konrad, Kurt|Kristian, Krister|Emil, Emilia|Leopold|Vibeke, Viveka|Naemi, Naima|Lillemor, Moa|Elisabet, Lisbet|Pontus, Marina|Helga, Olga|Cecilia, Sissela|Klemens|Gudrun, Rune|Katarina, Katja|Linus|Astrid, Asta|Malte|Sune|Andreas, Anders|Oskar, Ossian|Beata, Beatrice|Lydia, Cornelia|Barbara, Barbro|Sven|Nikolaus, Niklas|Angela, Angelika|Virginia|Anna|Malin, Malena|Daniel, Daniela|Alexander, Alexis|Lucia|Sten, Sixten|Gottfrid|Assar|Stig|Abraham|Isak|Israel, Moses|Tomas|Natanael, Jonatan|Adam|Eva|*Juldagen|Stefan, Staffan|Johannes, Johan|Benjamin|Natalia, Natalie|Abel, Set|Sylvester'.split('|');
+  var MONTH_START = [0, 31, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335]; // i ett skottår
+  function namnsdag(d) {
+    var entry = NAMNSDAGAR[MONTH_START[d.getMonth()] + d.getDate() - 1] || '';
+    if (!entry) { return ''; }
+    if (entry.charAt(0) === '*') { return '<b>' + entry.slice(1) + '</b>'; }
+    return 'Namnsdag <b>' + entry + '</b>';
+  }
 
   /* ---------- Hjälpfunktioner ---------- */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -925,6 +939,7 @@ var CONFIG = {
 
     setHTML('clock', pad(now.getHours()) + '<span class="colon">:</span>' + pad(now.getMinutes()));
     setText('date', cap(WEEKDAYS[now.getDay()]) + ' ' + now.getDate() + ' ' + MONTHS[now.getMonth()], 'date');
+    setHTML('nameday', namnsdag(now));
 
     if (due(state, ms)) { refresh(); }
     if (cal.url && due(cal, ms)) { refreshCalendar(); }
