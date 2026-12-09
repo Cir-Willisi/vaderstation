@@ -1,0 +1,18 @@
+{
+  "customSyntax": "postcss-html",
+  "plugins": [
+    "stylelint-no-unsupported-browser-features"
+  ],
+  "rules": {
+    "plugin/no-unsupported-browser-features": [
+      true,
+      {
+        "browsers": [
+          "ios_saf 12"
+        ],
+        "severity": "warning",
+        "ignorePartialSupport": true
+      }
+    ]
+  }
+}
