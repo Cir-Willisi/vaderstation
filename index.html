@@ -272,6 +272,18 @@
   }
   .cal .tring.late { border-color: var(--warn); }
   body.night .cal .cdot { opacity: 0.4; }
+  .cal .work { border-bottom: 1px solid var(--card-line); padding-bottom: 7px; margin-bottom: 5px; }
+  .cal .work .label { overflow: hidden; text-overflow: ellipsis; }
+  .cal .wmain {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 34px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cal .wtime { font-size: 21px; font-weight: 500; color: var(--accent); }
+  .cal .wsub { font-size: 19px; font-weight: 500; color: var(--dim); }
   .cal .empty { font-size: 21px; color: var(--dim); margin-top: 10px; }
 
   .msg {
@@ -345,6 +357,12 @@ var CONFIG = {
   // filen är publik på GitHub, och ange adressen i stället efter #kal= i URL:en.
   calendarUrl: '',
   calendarRows: 5,         // antal rader i kalenderrutan
+
+  // Jobbraden överst i kalenderrutan: händelser från den här kalendern (namnet som i
+  // Google Kalender). Före workSwitchHour visas dagens jobb, därefter morgondagens.
+  // Sätt workCalendar: '' för att stänga av.
+  workCalendar: 'Jobb',
+  workSwitchHour: 16,
 
   updateCheckMinutes: 60   // hur ofta appen letar efter en ny version av sig själv
 };
@@ -880,13 +898,53 @@ var CONFIG = {
     return /^#[0-9a-f]{3,8}$/i.test(color || '') ? '<i class="cdot" style="background:' + color + '"></i>' : '';
   }
 
+  // Jobbraden: vad jag gör på jobbet idag (före workSwitchHour) eller imorgon (efter)
+  function workHtml(now) {
+    var ev = cal.data.events;
+    var tomorrow = now.getHours() >= CONFIG.workSwitchHour;
+    var off = tomorrow ? 1 : 0;
+    var dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() + off);
+    var dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + off + 1);
+    var timed = [], allDay = [];
+    var named = false;
+    for (var i = 0; i < ev.length; i++) {
+      var e = ev[i];
+      if (e.cal != null) { named = true; }
+      if (e.cal !== CONFIG.workCalendar) { continue; }
+      var s = new Date(e.start), en = new Date(e.end);
+      if (s >= dayEnd || en <= dayStart || en <= now) { continue; }
+      (e.allDay ? allDay : timed).push(e);
+    }
+    var label = 'Jobb ' + (tomorrow ? 'imorgon' : 'idag');
+    var main;
+    if (!named) {
+      main = '<span class="wsub">Uppdatera kalenderskriptet för att visa jobbet</span>';
+    } else if (!timed.length && !allDay.length) {
+      main = '<span class="wsub">Ledig</span>';
+    } else {
+      var parts = timed.map(function (x) {
+        return esc(x.title) + ' <span class="wtime">' + hhmm(new Date(x.start)) + '\u2013' + hhmm(new Date(x.end)) + '</span>';
+      });
+      var extra = allDay.map(function (x) { return esc(x.title); }).join(' \u00b7 ');
+      // Heldagshändelser (t.ex. "Rnd – thxblek") står i rubrikraden; tider i stor text
+      if (!parts.length) { parts = [extra]; extra = ''; }
+      if (extra) { label += ' \u00b7 ' + extra; }
+      main = parts.join('<span class="sep"></span>');
+    }
+    return '<div class="work"><div class="label">' + label + '</div><div class="wmain">' + main + '</div></div>';
+  }
+
   function renderCalendar(now) {
     if (!cal.url) { return; }
-    var hd = 'Kalender';
-    if (cal.stale && cal.data) {
-      hd += ' <span class="stale">· ej uppdaterad sedan ' + hhmm(new Date(cal.savedAt)) + '</span>';
+    var stale = cal.stale && cal.data ?
+      ' <span class="stale">\u00b7 ej uppdaterad sedan ' + hhmm(new Date(cal.savedAt)) + '</span>' : '';
+    var html = '';
+    var work = CONFIG.workCalendar && cal.data ? workHtml(now) : '';
+    if (work) {
+      html += work.replace('</div>', stale + '</div>');
+    } else {
+      html += '<div class="label">Kalender' + stale + '</div>';
     }
-    var html = '<div class="label">' + hd + '</div>';
     if (!cal.data) {
       html += '<div class="empty">' + (cal.stale ? 'Kunde inte hämta kalendern' : 'Hämtar kalender…') + '</div>';
       setHTML('cal', html);
@@ -910,6 +968,7 @@ var CONFIG = {
       var start = new Date(e.start);
       var end = new Date(e.end);
       if (end <= now) { continue; }
+      if (work && e.cal === CONFIG.workCalendar) { continue; } // visas i jobbraden
       var shownDay = start < now ? now : start;
       var diff = dayDiff(shownDay, now);
       var part = { title: e.title || '(utan titel)', color: e.color };
@@ -943,7 +1002,7 @@ var CONFIG = {
     rows.forEach(function (r) {
       if (r.kind === 1) { r.parts.sort(function (x, y) { return (y.late ? 1 : 0) - (x.late ? 1 : 0); }); }
     });
-    rows = rows.slice(0, CONFIG.calendarRows);
+    rows = rows.slice(0, work ? CONFIG.calendarRows - 1 : CONFIG.calendarRows);
     rows.forEach(function (r) {
       var day = r.diff === 0 ? 'Idag' : r.diff === 1 ? 'Imorgon' : SHORT_DAYS[r.day.getDay()] + ' ' + r.day.getDate();
       var titles = r.parts.map(function (pt) {

@@ -78,6 +78,19 @@ försvinner den från väderstationen, eller skriv dess namn i `EXCLUDE` i skrip
 **visaKalendrar** för att se vilka som visas. Varje händelse får en prick i kalenderns färg,
 heldagshändelser samma dag samlas på en rad, och samma händelse i flera kalendrar visas bara en gång.
 
+### Jobbraden
+
+Överst i kalenderrutan står vad du gör på jobbet: före kl. 16 dagens jobb (*JOBB IDAG*),
+från kl. 16 morgondagens (*JOBB IMORGON*). Händelser med tid (t.ex. *57:an – medblek
+08:00–16:30*) visas i stor text och heldagshändelser (t.ex. *Rnd – thxblek*) i rubrikraden.
+Finns inget på jobbkalendern den dagen står det *Ledig*. Jobbhändelserna visas inte en gång
+till i listan nedanför.
+
+Jobbraden använder kalendern som heter **Jobb**. Ändra `workCalendar` och `workSwitchHour` i
+`CONFIG` i `index.html` för en annan kalender eller tid, eller sätt `workCalendar: ''` för att
+stänga av den. Står det *Uppdatera kalenderskriptet* behöver skriptet hos Google uppdateras
+(se *Uppdatera skriptet* nedan).
+
 ### Google Tasks (uppgifter)
 
 Uppgifter med förfallodatum visas i kalenderrutan med en ring, samlade på en rad per dag.

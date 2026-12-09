@@ -65,13 +65,15 @@ function events_() {
   var events = [];
   calendars_().forEach(function (cal) {
     var color = cal.getColor();
+    var calName = cal.getName();
     cal.getEvents(from, to).forEach(function (ev) {
       var item = {
         title: ev.getTitle(),
         start: ev.getStartTime().getTime(),
         end: ev.getEndTime().getTime(),
         allDay: ev.isAllDayEvent(),
-        color: color
+        color: color,
+        cal: calName
       };
       // Samma händelse i flera kalendrar visas bara en gång
       var key = item.title + '|' + item.start + '|' + item.end;
