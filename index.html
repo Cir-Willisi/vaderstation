@@ -332,7 +332,9 @@ var CONFIG = {
   // Google Kalender via Apps Script (se README). Lämna helst tomt här, eftersom
   // filen är publik på GitHub, och ange adressen i stället efter #kal= i URL:en.
   calendarUrl: '',
-  calendarRows: 5          // antal händelser som visas
+  calendarRows: 5,         // antal rader i kalenderrutan
+
+  updateCheckMinutes: 60   // hur ofta appen letar efter en ny version av sig själv
 };
 
 (function () {
@@ -969,6 +971,30 @@ var CONFIG = {
     }
   }
 
+  /* ---------- Automatisk uppdatering ----------
+     Hämtar sidan på nytt och jämför dess CSS och skript med det som körs nu.
+     Skiljer de sig åt har en ny version publicerats, och sidan laddas om. */
+  var lastUpdateCheck = Date.now();
+  function between(text, open, close) {
+    var a = text.indexOf(open);
+    var b = text.indexOf(close, a + open.length);
+    return a < 0 || b < 0 ? null : text.slice(a + open.length, b);
+  }
+  async function checkForUpdate() {
+    try {
+      var res = await fetchWithTimeout(window.location.pathname + '?u=' + Date.now(), 30000);
+      if (!res.ok) { return; }
+      var text = await res.text();
+      // Taggarna delas upp så att de inte avslutar det här skriptet i HTML-koden
+      var css = between(text, '<' + 'style>', '</' + 'style>');
+      var js = between(text, '<' + 'script>', '</' + 'script>');
+      if (css === null || js === null) { return; }
+      var curCss = document.getElementsByTagName('style')[0].textContent;
+      var curJs = document.getElementsByTagName('script')[0].textContent;
+      if (css !== curCss || js !== curJs) { window.location.reload(); }
+    } catch (e) { /* offline eller fel – försök igen nästa gång */ }
+  }
+
   /* ---------- Klocka och schemaläggning ---------- */
   var nextReload = (function () {
     var n = new Date();
@@ -1008,6 +1034,11 @@ var CONFIG = {
     if (due(state, ms)) { refresh(); }
     if (cal.url && due(cal, ms)) { refreshCalendar(); }
     render(); // billigt: DOM:en skrivs bara om när något ändrats
+
+    if (ms - lastUpdateCheck >= CONFIG.updateCheckMinutes * MIN) {
+      lastUpdateCheck = ms;
+      checkForUpdate();
+    }
 
     if (ms - lastShift >= CONFIG.shiftMinutes * MIN) {
       lastShift = ms;

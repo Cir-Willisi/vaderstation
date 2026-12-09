@@ -145,6 +145,8 @@ skärmens ljusstyrka.
 - Senaste svaret sparas i `localStorage`. Saknas nätet visas sparad data och texten
   *"Senast uppdaterad HH:MM"* i en orange varningsfärg.
 - Sidan laddar om sig själv varje natt kl. 03:00.
+- En gång i timmen kontrollerar sidan om en ny version har publicerats på GitHub och laddar
+  i så fall om sig själv. Ändringar i repot syns alltså på iPaden inom ungefär en timme.
 - Var 4:e minut flyttas allt innehåll några pixlar för att undvika inbränning.
 - Nattläge mellan solnedgång och soluppgång.
 
