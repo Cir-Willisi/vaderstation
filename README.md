@@ -153,8 +153,10 @@ skärmens ljusstyrka.
 - Under datumet visas dagens namnsdag enligt Svenska Akademiens namnlängd, inklusive
   senare tillägg som Saga, Noa och Ronja. På dagar utan namn visas helgdagens namn,
   t.ex. *Juldagen*. Listan är inbyggd i sidan och fungerar utan internet.
-- Kalendern (om den är inkopplad) hämtas också var 15:e minut och visar de närmaste
-  händelserna. Går den inte att nå visas senast hämtade händelser med en orange markering.
+- Kalendern (om den är inkopplad) hämtas var 5:e minut (`calendarRefreshMinutes`) och visas
+  som en hög kolumn till höger med jobbraden och de närmaste händelserna (`calendarRows`).
+  Vädret tar då mindre plats: timprognosen visar var annan timme. Går kalendern inte att nå
+  visas senast hämtade händelser med en orange markering.
 - Senaste svaret sparas i `localStorage`. Saknas nätet visas sparad data och texten
   *"Senast uppdaterad HH:MM"* i en orange varningsfärg.
 - Sidan laddar om sig själv varje natt kl. 03:00.
@@ -162,6 +164,10 @@ skärmens ljusstyrka.
   i så fall om sig själv. Ändringar i repot syns alltså på iPaden inom ungefär en timme.
 - Var 4:e minut flyttas allt innehåll några pixlar för att undvika inbränning.
 - Nattläge mellan solnedgång och soluppgång.
+- Lugna animationer dagtid: den stora väderikonen svävar, solens strålar roterar sakta,
+  molnen driver, regn och snö faller och åskan blixtrar ibland. Klockans kolon pulserar.
+  Bara den stora ikonen animeras, för att spara på iPadens processor, och allt står still i
+  nattläget. Sätt `animations: false` i `CONFIG` för att stänga av dem helt.
 
 ## Kompatibilitetskontroll (för utveckling)
 

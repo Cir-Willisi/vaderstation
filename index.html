@@ -110,7 +110,19 @@
     grid-template-columns: 432px 1fr;
     grid-template-rows: 294px 188px 1fr;
     grid-gap: 14px;
+    grid-template-areas: "hero now" "hours hours" "days days";
   }
+  /* Med kalender: vädret till vänster, en hög kalender till höger */
+  body.has-cal #app {
+    grid-template-columns: 456px 1fr;
+    grid-template-rows: 280px 150px 1fr;
+    grid-template-areas: "hero now" "hours cal" "days cal";
+  }
+  .hero { grid-area: hero; }
+  .now { grid-area: now; }
+  .hours { grid-area: hours; }
+  .days { grid-area: days; }
+  .cal { grid-area: cal; }
   svg { display: block; overflow: visible; }
   .card {
     background: var(--card);
@@ -190,7 +202,6 @@
 
   /* ---------- Timprognos ---------- */
   .hours {
-    grid-column: 1 / 3;
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     align-items: center;
@@ -205,14 +216,15 @@
   .h .p { font-size: 16px; color: var(--rain); margin-top: 4px; font-weight: 600; height: 20px; }
   .h .pc { font-size: 14px; color: var(--dim); height: 18px; }
 
+  body.has-cal .hours { grid-template-columns: repeat(6, 1fr); padding: 0 8px; }
+  body.has-cal .h { padding: 8px 0 6px; }
+  body.has-cal .h svg { width: 40px; height: 40px; margin: 5px auto 3px; }
+  body.has-cal .h .tp { font-size: 25px; }
+  body.has-cal .h .pc { display: none; }
+  body.has-cal .clock { font-size: 126px; }
+  body.has-cal .chips { margin-top: 12px; }
+
   /* ---------- Dagsprognos + kalender ---------- */
-  .bottom {
-    grid-column: 1 / 3;
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-column-gap: 14px;
-  }
-  body.has-cal .bottom { grid-template-columns: 1fr 440px; }
   .days { padding: 12px 22px; display: grid; grid-template-rows: repeat(5, 1fr); }
   .dr {
     display: grid;
@@ -221,7 +233,9 @@
     align-items: center;
     font-size: 24px;
   }
-  body.has-cal .dr { grid-template-columns: 64px 38px 112px 46px 1fr 46px; }
+  body.has-cal .days { padding: 10px 18px; }
+  body.has-cal .dr { grid-template-columns: 54px 34px 110px 42px 1fr 42px; grid-column-gap: 8px; font-size: 23px; }
+  body.has-cal .dr svg { width: 34px; height: 34px; }
   .dr .wd { font-weight: 600; }
   .dr svg { width: 38px; height: 38px; }
   .dr .p { font-size: 17px; font-weight: 600; color: var(--rain); white-space: nowrap; }
@@ -243,15 +257,15 @@
     border: 2px solid var(--bg);
   }
 
-  .cal { display: none; padding: 14px 20px 10px; overflow: hidden; }
+  .cal { display: none; padding: 16px 22px 10px; overflow: hidden; }
   body.has-cal .cal { display: block; }
   .cal .label { margin-bottom: 6px; }
   .cal .label .stale { color: var(--warn); }
   .cal .row {
     display: grid;
-    grid-template-columns: 98px 64px 1fr;
-    font-size: 21px;
-    line-height: 33px;
+    grid-template-columns: 112px 74px 1fr;
+    font-size: 23px;
+    line-height: 38px;
   }
   .cal .day { color: var(--dim); font-weight: 600; }
   .cal .tm { color: var(--dim); }
@@ -259,7 +273,7 @@
   .cal .row.today .tm { color: var(--text); }
   .cal .ti { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; font-weight: 500; }
   .cal .ti.wide { grid-column: 2 / 4; }
-  .cal .cdot { display: inline-block; width: 11px; height: 11px; border-radius: 6px; margin: 0 7px 0 0; vertical-align: 1px; }
+  .cal .cdot { display: inline-block; width: 12px; height: 12px; border-radius: 6px; margin: 0 7px 0 0; vertical-align: 1px; }
   .cal .sep { display: inline-block; width: 16px; }
   .cal .tring {
     display: inline-block;
@@ -272,22 +286,62 @@
   }
   .cal .tring.late { border-color: var(--warn); }
   body.night .cal .cdot { opacity: 0.4; }
-  .cal .work { border-bottom: 1px solid var(--card-line); padding-bottom: 7px; margin-bottom: 5px; }
+  .cal .work { border-bottom: 1px solid var(--card-line); padding-bottom: 8px; margin-bottom: 6px; }
   .cal .work .label { overflow: hidden; text-overflow: ellipsis; }
   .cal .wmain {
-    font-size: 26px;
+    font-size: 29px;
     font-weight: 600;
-    line-height: 34px;
+    line-height: 38px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .cal .wtime { font-size: 21px; font-weight: 500; color: var(--accent); }
-  .cal .wsub { font-size: 19px; font-weight: 500; color: var(--dim); }
-  .cal .empty { font-size: 21px; color: var(--dim); margin-top: 10px; }
+  .cal .wtime { font-size: 23px; font-weight: 500; color: var(--accent); }
+  .cal .wsub { font-size: 21px; font-weight: 500; color: var(--dim); }
+  .cal .empty { font-size: 23px; color: var(--dim); margin-top: 10px; }
+
+  /* ---------- Animationer ----------
+     Lugna och billiga: bara den stora ikonen för vädret just nu och klockans kolon.
+     Stängs av i nattläget. */
+  @-webkit-keyframes float { from { -webkit-transform: translateY(0); } to { -webkit-transform: translateY(-5px); } }
+  @keyframes float { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+  @-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @-webkit-keyframes drift { from { -webkit-transform: translateX(-2px); } to { -webkit-transform: translateX(3px); } }
+  @keyframes drift { from { transform: translateX(-2px); } to { transform: translateX(3px); } }
+  @-webkit-keyframes fall {
+    0% { -webkit-transform: translateY(-5px); opacity: 0; }
+    30% { opacity: 1; }
+    100% { -webkit-transform: translateY(5px); opacity: 0; }
+  }
+  @keyframes fall {
+    0% { transform: translateY(-5px); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translateY(5px); opacity: 0; }
+  }
+  @-webkit-keyframes flash { 0%, 88%, 92%, 96%, 100% { opacity: 1; } 90%, 94% { opacity: 0.2; } }
+  @keyframes flash { 0%, 88%, 92%, 96%, 100% { opacity: 1; } 90%, 94% { opacity: 0.2; } }
+  @-webkit-keyframes breathe { from { opacity: 1; } to { opacity: 0.35; } }
+  @keyframes breathe { from { opacity: 1; } to { opacity: 0.35; } }
+
+  .cur-top .icon { -webkit-animation: float 4s ease-in-out infinite alternate; animation: float 4s ease-in-out infinite alternate; }
+  .icon .rays { -webkit-animation: spin 40s linear infinite; animation: spin 40s linear infinite; }
+  .icon .cl { -webkit-animation: drift 6s ease-in-out infinite alternate; animation: drift 6s ease-in-out infinite alternate; }
+  .icon .cl + .cl { -webkit-animation-delay: -3s; animation-delay: -3s; }
+  .icon .fall > * { -webkit-animation: fall 1.4s linear infinite; animation: fall 1.4s linear infinite; }
+  .icon .fall.slow > * { -webkit-animation-duration: 3.2s; animation-duration: 3.2s; }
+  .icon .fall > :nth-child(2) { -webkit-animation-delay: -0.5s; animation-delay: -0.5s; }
+  .icon .fall > :nth-child(3) { -webkit-animation-delay: -0.9s; animation-delay: -0.9s; }
+  .icon .fall > :nth-child(4) { -webkit-animation-delay: -0.3s; animation-delay: -0.3s; }
+  .icon .fall.slow > :nth-child(2) { -webkit-animation-delay: -1.6s; animation-delay: -1.6s; }
+  .icon .fall.slow > :nth-child(3) { -webkit-animation-delay: -2.4s; animation-delay: -2.4s; }
+  .icon .bolt { -webkit-animation: flash 7s linear infinite; animation: flash 7s linear infinite; }
+  .clock .colon { -webkit-animation: breathe 1s ease-in-out infinite alternate; animation: breathe 1s ease-in-out infinite alternate; }
+  body.night .cur-top .icon, body.night .icon *, body.night .clock .colon,
+  body.still .cur-top .icon, body.still .icon *, body.still .clock .colon { -webkit-animation: none; animation: none; }
 
   .msg {
-    grid-column: 1 / 13;
+    grid-column: 1 / -1;
     text-align: center;
     font-size: 30px;
     color: var(--dim);
@@ -323,10 +377,8 @@
   </section>
   <section class="card now" id="current"></section>
   <section class="card hours" id="hours"></section>
-  <section class="bottom">
-    <div class="card days" id="days"></div>
-    <div class="card cal" id="cal"></div>
-  </section>
+  <section class="card days" id="days"></section>
+  <section class="card cal" id="cal"></section>
 </div>
 </div>
 
@@ -356,7 +408,9 @@ var CONFIG = {
   // Google Kalender via Apps Script (se README). Lämna helst tomt här, eftersom
   // filen är publik på GitHub, och ange adressen i stället efter #kal= i URL:en.
   calendarUrl: '',
-  calendarRows: 5,         // antal rader i kalenderrutan
+  calendarRefreshMinutes: 5, // hur ofta kalendern och uppgifterna hämtas
+  calendarRows: 9,         // antal rader i kalenderrutan (inklusive jobbraden)
+  animations: true,        // lugna animationer dagtid (false = helt stillastående)
 
   // Jobbraden överst i kalenderrutan: händelser från den här kalendern (namnet som i
   // Google Kalender). Före workSwitchHour visas dagens jobb, därefter morgondagens.
@@ -421,12 +475,14 @@ var CONFIG = {
     var rays = '';
     for (var i = 0; i < 8; i++) {
       var a = i * Math.PI / 4;
-      var x1 = cx + Math.cos(a) * (r + 5), y1 = cy + Math.sin(a) * (r + 5);
-      var x2 = cx + Math.cos(a) * (r + 10), y2 = cy + Math.sin(a) * (r + 10);
+      // Strålarna ritas runt origo och flyttas på plats, så att de kan rotera kring solen
+      var x1 = Math.cos(a) * (r + 5), y1 = Math.sin(a) * (r + 5);
+      var x2 = Math.cos(a) * (r + 10), y2 = Math.sin(a) * (r + 10);
       rays += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) +
         '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
     }
-    return '<g stroke="var(--sun2)" stroke-width="3.5" stroke-linecap="round">' + rays + '</g>' +
+    return '<g stroke="var(--sun2)" stroke-width="3.5" stroke-linecap="round">' +
+      '<g transform="translate(' + cx + ' ' + cy + ')"><g class="rays">' + rays + '</g></g></g>' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#gSun)"/>';
   }
   function moonShape(cx, cy, r) {
@@ -435,18 +491,18 @@ var CONFIG = {
       ' A' + (r * 0.85) + ' ' + (r * 0.85) + ' 0 0 1 ' + (cx + r * 0.35) + ' ' + (cy - r) + 'Z"/>';
   }
   function cloudShape(dx, dy, s, fill) {
-    return '<g transform="translate(' + dx + ' ' + dy + ') scale(' + s + ')">' +
-      '<path fill="' + fill + '" d="M15 47 h33 a11 11 0 0 0 1 -22 a15 15 0 0 0 -28 -3 a12 12 0 0 0 -6 25 z"/></g>';
+    return '<g class="cl"><g transform="translate(' + dx + ' ' + dy + ') scale(' + s + ')">' +
+      '<path fill="' + fill + '" d="M15 47 h33 a11 11 0 0 0 1 -22 a15 15 0 0 0 -28 -3 a12 12 0 0 0 -6 25 z"/></g></g>';
   }
   function drops(xs) {
-    var out = '<g stroke="var(--rain)" stroke-width="4" stroke-linecap="round">';
+    var out = '<g class="fall" stroke="var(--rain)" stroke-width="4" stroke-linecap="round">';
     for (var i = 0; i < xs.length; i++) {
       out += '<line x1="' + xs[i] + '" y1="50" x2="' + (xs[i] - 3) + '" y2="58"/>';
     }
     return out + '</g>';
   }
   function flakes(xs) {
-    var out = '<g fill="var(--snow)">';
+    var out = '<g class="fall slow" fill="var(--snow)">';
     for (var i = 0; i < xs.length; i++) {
       out += '<circle cx="' + xs[i] + '" cy="' + (i % 2 ? 58 : 53) + '" r="3.2"/>';
     }
@@ -484,7 +540,7 @@ var CONFIG = {
         return smallOrb(day) + cloudShape(10, -4, 0.9, CLOUD) + flakes([26, 40]);
       case 'thunder':
         return cloudShape(3, -6, 1, CLOUD_DARK) +
-          '<path fill="var(--bolt)" d="M35 37 L24 52 H31 L27 63 L41 46 H34 L38 37 Z"/>';
+          '<path class="bolt" fill="var(--bolt)" d="M35 37 L24 52 H31 L27 63 L41 46 H34 L38 37 Z"/>';
       default:
         return cloudShape(3, 1, 1, CLOUD);
     }
@@ -817,10 +873,17 @@ var CONFIG = {
     var html = '';
     var count = 0;
     var prob = h.precipitation_probability || [];
-    for (var i = 0; i < h.time.length && count < 12; i++) {
+    // Med kalender visas var annan timme (6 kolumner), annars de 12 närmaste
+    var step = cal.url ? 2 : 1;
+    var cols = cal.url ? 6 : 12;
+    var first = -1;
+    for (var i = 0; i < h.time.length && count < cols; i++) {
       var t = parseLocal(h.time[i]);
       if (t < startOfHour) { continue; }
-      var p = h.precipitation[i] || 0;
+      if (first < 0) { first = i; }
+      if ((i - first) % step) { continue; }
+      var p = 0;
+      for (var q = i; q < i + step && q < h.time.length; q++) { p += h.precipitation[q] || 0; }
       html += '<div class="h' + (count === 0 ? ' cur' : '') + '">' +
         '<div class="t">' + (count === 0 ? 'Nu' : pad(t.getHours())) + '</div>' +
         icon(wmo(h.weather_code[i])[1], h.is_day[i] !== 0) +
@@ -1098,8 +1161,8 @@ var CONFIG = {
     $('app').style.transform = tr;
   }
 
-  function due(s, ms) {
-    var wait = (s.stale || !s.data ? CONFIG.retryMinutes : CONFIG.refreshMinutes) * MIN;
+  function due(s, ms, minutes) {
+    var wait = (s.stale || !s.data ? CONFIG.retryMinutes : minutes) * MIN;
     return ms - s.lastAttempt >= wait;
   }
 
@@ -1116,8 +1179,8 @@ var CONFIG = {
     setText('date', cap(WEEKDAYS[now.getDay()]) + ' ' + now.getDate() + ' ' + MONTHS[now.getMonth()], 'date');
     setHTML('nameday', namnsdag(now));
 
-    if (due(state, ms)) { refresh(); }
-    if (cal.url && due(cal, ms)) { refreshCalendar(); }
+    if (due(state, ms, CONFIG.refreshMinutes)) { refresh(); }
+    if (cal.url && due(cal, ms, CONFIG.calendarRefreshMinutes)) { refreshCalendar(); }
     render(); // billigt: DOM:en skrivs bara om när något ändrats
 
     if (ms - lastUpdateCheck >= CONFIG.updateCheckMinutes * MIN) {
@@ -1140,6 +1203,7 @@ var CONFIG = {
     state.data = cached.data;
     state.savedAt = cached.savedAt;
   }
+  if (!CONFIG.animations) { document.body.classList.add('still'); }
   if (cal.url) {
     document.body.classList.add('has-cal');
     try {
